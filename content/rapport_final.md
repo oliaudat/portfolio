@@ -99,7 +99,7 @@ donnees.to_file("resultats_regression.gpkg", driver="GPKG")
 
 Le code python a donné une régression linéaire multiple que voici:
 
-<img width="1761" height="576" alt="image" src="https://github.com/user-attachments/assets/de7e76cb-54b9-42fd-9b84-3231e871aac7" />
+<img style="max-width: 100%; height: auto;" alt="image" src="https://github.com/user-attachments/assets/de7e76cb-54b9-42fd-9b84-3231e871aac7" />
 
 
 1) Régression spatialisée : ajuste au moins un modèle de régression ou de classification dont tu cartographies les prédictions sur ta zone d’étude. Donne ses intervalles de confiance (incertitude sur la relation estimée) ou ses intervalles de prédiction (incertitude sur chaque valeur individuelle prédite) en justifiant ton choix.
