@@ -1,6 +1,6 @@
 # À propos
 
-<img width="768" height="1024" alt="Eclogite in front of matterhorn" src="https://github.com/user-attachments/assets/c54bd7e4-e085-4c66-83f9-d638776a39cf" />
+<img width="384" height="512" alt="Eclogite in front of matterhorn" src="https://github.com/user-attachments/assets/c54bd7e4-e085-4c66-83f9-d638776a39cf" />
 
 
 \
