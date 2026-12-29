@@ -1,8 +1,8 @@
-# Rapport final
+### Rapport final
 
-2.1 Contexte et objectifs
+## 2.1 Contexte et objectifs
 
-2.2 Méthodologie
+## 2.2 Méthodologie
 Géodonnées : décris brièvement tes données d’origine ; quantifie leur incertitude de mesure (avec les unités) ; donne leur source et leur lien public de téléchargement.
 
 Chaîne de pré-traitement : décris-la assez clairement pour qu’elle puisse être reproduite, et ajoute son schéma en annexe.
@@ -95,15 +95,16 @@ plt.show()
 
 donnees.to_file("resultats_regression.gpkg", driver="GPKG")
 
-2.3 Résultats
+## 2.3 Résultats
 
 Le code python a donné une régression linéaire multiple que voici:
 
-<img style="max-width: 100%; height: auto;" alt="image" src="https://github.com/user-attachments/assets/de7e76cb-54b9-42fd-9b84-3231e871aac7" />
+<img width="1010" height="347" alt="image" src="https://github.com/user-attachments/assets/c9100b1b-49a9-40a5-84dc-3ea14d3992c6" />
+
 
 
 1) Régression spatialisée : ajuste au moins un modèle de régression ou de classification dont tu cartographies les prédictions sur ta zone d’étude. Donne ses intervalles de confiance (incertitude sur la relation estimée) ou ses intervalles de prédiction (incertitude sur chaque valeur individuelle prédite) en justifiant ton choix.
 
 2) Incertitudes : estime quantitativement les incertitudes de mesure, d’estimation et de visualisation, avec les valeurs et unités pertinentes. Si tes résultats s’écartent de tes attentes, discute en 1–2 phrases des limites des données ou des difficultés techniques rencontrées.
 
-2.4 Données et métadonnées (lien géopackage)
+## 2.4 Données et métadonnées (lien géopackage)
