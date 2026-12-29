@@ -99,7 +99,8 @@ donnees.to_file("resultats_regression.gpkg", driver="GPKG")
 
 Le code python a donné une régression linéaire multiple que voici:
 
-<img width="1010" height="347" alt="image" src="https://github.com/user-attachments/assets/c9100b1b-49a9-40a5-84dc-3ea14d3992c6" />
+<img width="709" height="213" alt="image" src="https://github.com/user-attachments/assets/d90c1cb7-3535-451a-a981-cbb876413b9b" />
+
 
 
 
