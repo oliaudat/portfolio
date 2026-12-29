@@ -19,8 +19,86 @@ Afin de préparer les données à prédire, j'ai préparé les couches vectoriel
 
 Code Python pour la régression linéaire :
 
+import geopandas as gpd
+import matplotlib.pyplot as plt
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error, r2_score
+from sklearn.model_selection import GroupKFold, cross_val_predict
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+FICHIER = r"C:\Users\Océane\OneDrive - Université de Lausanne\BA3\Géoinformatique II\Projet.gpkg"
+COUCHE = "jointure_dangers_5pc"
+CIBLE = "nb_dangers5"
+VARIABLES = ["alti_mean", "pente_mean", "expo_mean",
+             "falaise_mean", "fluxdeau_mean"]
+
+dangers = gpd.read_file(FICHIER, layer=COUCHE)
+variables = gpd.read_file(FICHIER, layer="variables_explicatives")
+
+# Jointure des deux couches sur l'identifiant de la cellule
+grille = dangers.merge(variables[["id"] + VARIABLES], on="id",
+                       how="left", validate="one_to_one")
+
+print(grille[VARIABLES + [CIBLE]].describe())
+
+manquantes = [c for c in VARIABLES + [CIBLE] if c not in grille.columns]
+if manquantes:
+    raise SystemExit(f"Colonnes à renommer dans le script : {manquantes}")
+
+grille[VARIABLES + [CIBLE]] = grille[VARIABLES + [CIBLE]].apply(
+    pd.to_numeric, errors="coerce")
+donnees = grille.dropna(subset=VARIABLES + [CIBLE]).copy()
+print(f"{len(donnees)} cellules utilisées sur {len(grille)}")
+
+X, y = donnees[VARIABLES], donnees[CIBLE]
+
+# Validation croisée par blocs de 3 km : des cellules voisines se ressemblent,
+# un tirage aléatoire donnerait un score trop optimiste
+centres = donnees.geometry.centroid
+blocs = ((centres.x // 3000).astype(int).astype(str) + "_"
+         + (centres.y // 3000).astype(int).astype(str))
+
+modele = make_pipeline(StandardScaler(), LinearRegression())
+cv = GroupKFold(n_splits=min(5, blocs.nunique()))
+donnees["prediction"] = cross_val_predict(modele, X, y, groups=blocs, cv=cv)
+donnees["residu"] = y - donnees["prediction"]
+
+print(f"R² (validation spatiale) : {r2_score(y, donnees['prediction']):.3f}")
+print(f"Erreur absolue moyenne : {mean_absolute_error(y, donnees['prediction']):.3f}")
+
+modele.fit(X, y)
+print("\nCoefficients standardisés :")
+print(pd.Series(modele[-1].coef_, index=VARIABLES).sort_values())
+
+# --- Cartes ---
+fig, axes = plt.subplots(1, 3, figsize=(18, 6))
+cartes = [(CIBLE, "Observé", "YlOrRd"),
+          ("prediction", "Prédit", "YlOrRd"),
+          ("residu", "Résidus (observé - prédit)", "RdBu_r")]
+for ax, (colonne, titre, couleurs) in zip(axes, cartes):
+    options = {}
+    if colonne == "residu":
+        limite = donnees["residu"].abs().max()
+        options = {"vmin": -limite, "vmax": limite}
+    else:
+        options = {"vmin": 0, "vmax": max(y.max(), donnees["prediction"].max())}
+    donnees.plot(column=colonne, cmap=couleurs, legend=True, ax=ax,
+                 edgecolor="grey", linewidth=0.3, **options)
+    ax.set_title(titre)
+    ax.set_axis_off()
+
+plt.tight_layout()
+plt.savefig("cartes_regression.png", dpi=200)
+plt.show()
+
+donnees.to_file("resultats_regression.gpkg", driver="GPKG")
+
 2.3 Résultats
-Présente tes résultats (au moins une carte, complétée si besoin de graphiques ou de statistiques) et analyse-les au regard de tes objectifs et hypothèses.
+
+<img width="1761" height="576" alt="image" src="https://github.com/user-attachments/assets/de7e76cb-54b9-42fd-9b84-3231e871aac7" />
+
 
 1) Régression spatialisée : ajuste au moins un modèle de régression ou de classification dont tu cartographies les prédictions sur ta zone d’étude. Donne ses intervalles de confiance (incertitude sur la relation estimée) ou ses intervalles de prédiction (incertitude sur chaque valeur individuelle prédite) en justifiant ton choix.
 
