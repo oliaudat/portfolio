@@ -1,13 +1,12 @@
 ## 1. Contexte et objectifs
 
-- Question de recherche : Quelle est la vulnérabilité des habitations dans les communes de la ville de Martigny vis-à-vis de ses dangers naturels ?
+- Question de recherche : Quelle est la vulnérabilité des communes de Martigny et Martigny-Combe vis-à-vis de ses dangers naturels ?
   
 - Hypothèses : il y aura des zones de dangers accumulés entre (dangers d'eaux, de chute, de glissement et d'avalanches) qui permettront de créer une carte de dangers des communes de Martigny et Martigny-Combe combinés. On pourra en parallèle prédire ces dangers avec des variables explicatives que l'on va calculer avec des facteurs pouvant accentuer ces dangers (comme la pente des terrains, la présence de falaise, et la proximité avec les flux d'eau non contrôlés).
 
 # Tableau de données : 
 
-- Variables à expliquer : Secteur de danger glissement ; Secteur de danger eau ; Secteur de danger chute ; Secteur de danger avalanches
-Les 4 pareils : https://geodienste.ch/db/gefahrenkarten/fra, 01.11.2016, EPSG:4326 - WGS 84, vectoriel (Polygones), fournisseur Canton du Valais
+- Variables à expliquer : Secteur de danger glissement ; Secteur de danger eau ; Secteur de danger chute ; Secteur de danger avalanches. Les 4 se trouvent à la même adresse : https://geodienste.ch/db/gefahrenkarten/fra, 01.11.2016, EPSG:4326 - WGS 84, vectoriel (Polygones), fournisseur Canton du Valais
 
 - Variables d'entrée : Communes
 Provenant du Géopackage tp3.gpkg, Polygones (MultiPolygon), EPSG:21781 - CH1903 / LV03, 01.11.2026, fournisseur M.Beucler Cours Géoinformatique II
@@ -26,7 +25,7 @@ instructions pour reproduire le notebook
 
 # Géodonnées : zone d'étude
 
-Etape I : réduire les couches à la zone d'étude !
+Etape I : réduire les couches à la zone d'étude ! Attention cette couche est en EPSG:21781, il faut donc tout d'abord reprojeter la couche en l'exportant en changeant le SCR en celui du projet EPSG:2056.
 Ajouter les couches 'Communes' sur QGIS. Utiliser l'outil 'Sélectionner par expression' puis écrire dans la zone de texte : "NAME" IN ('Martigny', 'Martigny-Combe'). Exporter ces deux communes dans un geopackage et nommer la couche : communes_clipped. Nous pouvons ensuite également utiliser l'outil dissolve (regrouper) pour fusionner la couche communes_clippes et n'avoir qu'une seule donnée dans la table d'attribut : c'est la couche communes_dissolved.
 
 
