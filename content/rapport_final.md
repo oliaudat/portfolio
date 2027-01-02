@@ -17,15 +17,16 @@ https://www.swisstopo.admin.ch/fr/modele-altimetrique-swissalti3d#swissALTI3D---
 2) Couches eaux courantes et stagnantes : stehendes gewasser et fliessgewaesser deux couches vectorielles à ajouter depuis le géopackage suivant : swisstlm3d_2026-02_2056_5728.gpkg 
 https://www.swisstopo.admin.ch/fr/modele-du-territoire-swisstlm3d#swissTLM3D---Download, 08.12.2026, fournisseur public swisstopo, vectoriel (Line (LineStringZ))
 
-organisation du GeoPackage
-instructions pour reproduire le notebook
+Organisation du GeoPackage
+
 
 ## 2. Méthodologie
 
 ### Géodonnées partie 1 : zone d'étude 
+Ajouter un fond OpenstreetMap dans l'explorateur > Tuiles XYZ.
 
 Préparation de la variable d'entrée : réduire les couches à la zone d'étude ! Attention cette couche est en EPSG:21781, il faut donc tout d'abord reprojeter la couche en l'exportant en changeant le SCR en celui du projet EPSG:2056.
-Ajouter les couches 'Communes' sur QGIS. Utiliser l'outil 'Sélectionner par expression' puis écrire dans la zone de texte : "NAME" IN ('Martigny', 'Martigny-Combe'). Exporter ces deux communes dans un geopackage et nommer la couche : communes_clipped. Nous pouvons ensuite également utiliser l'outil dissolve (regrouper) pour fusionner la couche communes_clippes et n'avoir qu'une seule donnée dans la table d'attribut : c'est la couche communes_dissolved.
+Ajouter les couches 'Communes' sur QGIS. Utiliser l'outil 'Sélectionner par expression' puis écrire dans la zone de texte : "NAME" IN ('Martigny', 'Martigny-Combe'). Exporter ces deux communes dans un geopackage et nommer la couche : communes_clipped. Nous pouvons ensuite également utiliser l'outil dissolve (regrouper) pour fusionner la couche communes_clipped et n'avoir qu'une seule donnée dans la table d'attribut : c'est la couche communes_dissolved.
 
 ### Géodonnées partie 2 : variables à expliquer
 
@@ -37,7 +38,14 @@ Une grille de 1000m x 1000m dans la zone des deux communes. Pour ce faire il suf
 ### Géodonnées partie 3 : variables explicatives
 
 Afin de récolter des données de prédiction j'ai ajouté des nouvelles couches pour les variables explicatives :
--Couches swissALTI3D : MNT d'altitude en format raster, il y a au début qu'un tableau dans un fichier CSV. Pour la commune de Martigny le csv contient 55 liens de rasters GeoTIFF. Idem pour la commune de Martigny-Combe. Nous voulons tous les fusionner en un raster final. Pour ceci il faut uniquement 3 étapes, copier la colonne A1 à A55 de excel à un bloc-note (format txt), ouvrir le terminal PowerShell dans une zone vide dans mon dossier de géoinformatique (où se trouve le fichier txt) et écrire (avec le nom du fichier txt corrigé) : Get-Content .\raster_my.txt | ForEach-Object { Invoke-WebRequest $_ -OutFile (Split-Path $_ -Leaf) }. Cela va créer les 55 rasters individuellement que l'on peut ajouter sur QGIS pour fusionner. Il faut donc ensuite créer un raster virtuel dans raster > divers > créer un raster virtuel et sélectionner les 55 rasters de la commune afin de tous les fusionner dans un seul raster par commune. (Faire la même pour l'autre commune, puis fusionner les deux). 
+-Préparation des Couches swissALTI3D : MNT d'altitude en format RASTER
+Il y a au début qu'un tableau dans un fichier CSV. Pour la commune de Martigny le csv contient 55 liens de rasters GeoTIFF. Idem pour la commune de Martigny-Combe. Nous voulons tous les fusionner en un raster final. Pour ceci il faut uniquement 3 étapes, copier la colonne A1 à A55 de excel à un bloc-note (format txt), ouvrir le terminal PowerShell dans une zone vide dans mon dossier de géoinformatique (là où se trouve le fichier txt) et écrire (avec le nom du fichier txt corrigé) : Get-Content .\raster_my.txt | ForEach-Object { Invoke-WebRequest $_ -OutFile (Split-Path $_ -Leaf) }. Cela va créer les 55 rasters individuellement que l'on peut ajouter sur QGIS pour fusionner. Il faut donc ensuite créer un raster virtuel dans raster > divers > créer un raster virtuel et sélectionner les 55 rasters de la commune afin de tous les fusionner dans un seul raster par commune. (Faire la même pour l'autre commune, puis fusionner les deux avec le même outil raster virtuel).
+Mais le raster est coupé par carré et dépasse la limite des communes par endroits il faut faire une découpe avec un masque étant les communes_dissolved : c'est l'outil 'Découper un raster selon une couche de masque' avec la couche source les Raster_communes (fusionnés) et en couche de masquage c'est la couche communes_clipped. Nous avons donc un raster_clipped.
+
+A partir de ce raster découpé raster_clipped nous pouvons en tirer plusieurs informations : 
+- la Pente : grâce à l'outil pente (dans Raster > Analyse > Pente)
+- la présence de falaise : en partant du raster de pente nous pouvons quantifier s'il y a une falaise en ouvrant la calculatrice de champs et en entrant "pente@1" > 45 Nous pouvons créer alors un nouveau raster Falaise.
+- La proximité aux falaisses
 
 -Prendre les couches d'eaux stagantes et courantes, les couper selon les communes : sélection par localisation avec la couche communes_clipped, et cliquer sur intersect.
 Dans la table des attributs de la couche fliessgewaesser, dans la colonne objektart, on constate qu'il y a plusieurs types d'eau courante, on garde Fliessgewaesser et Bisse Suone. J'ai enlevé les canaux de drainage et les canaux sous pression ainsi que les cours d'eau artificiels tels que les seeachse. 
@@ -57,14 +65,13 @@ Après création de la colonne nb_dangers qui additionne les 4 degrés de danger
 
 ## 3. Résultats
 
-Le code python a donné une régression linéaire multiple que voici:
+1) Le code python disponible en annexe a donné une régression linéaire multiple que voici:
 
 <img width="809" height="243" alt="image" src="https://github.com/user-attachments/assets/625a03d0-5480-4308-a11e-7b5d577b826f" />
 
+2) Les intervalles de confiance (incertitude sur la relation estimée) ou ses intervalles de prédiction (incertitude sur chaque valeur individuelle prédite) en justifiant ton choix sont données par le code python 
 
-1) Régression spatialisée : ajuste au moins un modèle de régression ou de classification dont tu cartographies les prédictions sur ta zone d’étude. Donne ses intervalles de confiance (incertitude sur la relation estimée) ou ses intervalles de prédiction (incertitude sur chaque valeur individuelle prédite) en justifiant ton choix.
-
-2) Incertitudes : estime quantitativement les incertitudes de mesure, d’estimation et de visualisation, avec les valeurs et unités pertinentes. Si tes résultats s’écartent de tes attentes, discute en 1–2 phrases des limites des données ou des difficultés techniques rencontrées.
+3) Incertitudes : estime quantitativement les incertitudes de mesure, d’estimation et de visualisation, avec les valeurs et unités pertinentes. Si tes résultats s’écartent de tes attentes, discute en 1–2 phrases des limites des données ou des difficultés techniques rencontrées.
 
 
 ## 4. Données et métadonnées
